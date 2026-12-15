@@ -241,11 +241,19 @@ q3FromRes <- function(resultsObj, out = c("wide", "long"), triangular = FALSE){
 
 getIdVarName <- function ( id, idVarName, verbose=TRUE) {
           if (length( id ) == 0 ) {
-              if ( is.null(idVarName)) { new <- "idstud"} else { new <- idVarName}
-              if(verbose){cli::cli_warn(c("Cannot identify student identifier variable. Possible reasons:", "x"="'resultsObj' was created by an older version of 'eatModel'", "x"="'mirt' was used.", "i" = paste0("Solution: student id variable will be defaulted to '",new,"'.")))}
+              if(is.null(idVarName)) {
+                 new <- "idstud"
+                 add <- " You can use the 'idVarName' argument to define the preferred name for id."
+              } else { 
+                 new <- idVarName
+                 add <- ""
+              }
+              if(verbose){cli::cli_warn(c("Cannot identify student identifier variable. Possible reasons:", "x"="'resultsObj' was created by an older version of 'eatModel'", "x"="'mirt' was used.", "i" = paste0("Solution: student id variable will be defaulted to '",new,"'.",add)))}
               id <- new
           }
           return(id)}
+
+
 
 ### not called  ----------------------------------------------------------------
 

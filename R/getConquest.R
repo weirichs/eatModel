@@ -493,7 +493,7 @@ plotDevianceConquest <- function ( logFile, omitUntil = 1, reverse = TRUE, chang
            if(inherits(try(ram  <- benchmarkme::get_ram(), silent=TRUE ),"try-error"))  {ram <- list()}
            stri <- paste0("'eatModel', version ", si[["loadedversion"]], ", build ",si[["date"]], ", user: ",sysi[["user"]], ", computername: ", ifelse(sysi[["sysname"]] == "Linux", sysi[["nodename"]], inf["COMPUTERNAME"]), "\nsystem: ", sys[["running"]], ", cpu: ", cpu[["model_name"]], ", cores: ",cpu[["no_of_cores"]], ", RAM: ",capture.output(ram))
            if (inherits(logFile,"list")) {
-               stri <- paste0(paste(names(logFile[["ret"]]), logFile[["ret"]], sep=" = ", collapse = "  |  "), "  |  elapsed time: ", timeFormat(logFile[["tme"]]), "\n" , stri, "\n")
+               stri <- paste0(paste(names(logFile[["ret"]]), logFile[["ret"]], sep=" = ", collapse = "  |  "), "  |  elapsed time: ", eatTools::timeFormat(logFile[["tme"]]), "\n" , stri, "\n")
            } else {
                stri <- paste0(stri, "\n")
            }
@@ -501,28 +501,6 @@ plotDevianceConquest <- function ( logFile, omitUntil = 1, reverse = TRUE, chang
            graphics::abline( a=0, b=0 )
            dcr  <- dc[dc[,2]<0,]
            graphics::points( dcr[,1], dcr[,2], pch=20, cex=cex, col="red") }
-
-# funktion soll mal nach CRAN -> eatTools
-timeFormat <- function(timediff, digits, format = NULL) {
-          if(is.null(format)) {
-             if(missing(digits)) {
-                if(as.numeric(timediff) < 0.05 ) {
-                   digits <- 3
-                }  else  {
-                   digits <- 1
-                }
-             }
-             return(paste(round(as.numeric(timediff), digits = digits), attr(timediff, "units"), sep=" "))
-          } else {
-             format <- match.arg(arg = format, choices = c("s", "m", "h"))
-             if(format == "s") {
-                if(timediff < 120)    {time <- paste(round(timediff, digits = digits), "secs")}
-                if(timediff > 120)    {time <- paste(round(timediff / 60, digits = digits), "mins")}
-                if(timediff > 7200) {time <- paste(round(timediff / 3600, digits = digits), "hrs")}
-                if(timediff > 172800) {time <- paste(round(timediff / 86400, digits = digits), "days")}
-             }
-             return(time)
-          }}
 
 checkPcmFromShowfile <- function(fle, software){
          if(software == "conquest") {

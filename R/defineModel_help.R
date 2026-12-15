@@ -187,8 +187,9 @@ prepEstSlopegroupsTAM <- function(esg, allNam){
 prepAnchorTAM <- function (dfm, skeleton = NULL) {                              ### dfm = defineModelObject
         ank <- NULL                                                             ### initialisieren
         if(!is.null(dfm[["anchor"]][["ank"]])) {                                ### untere Zeile: hotfix: entfernt konstante spalten aus data.frame. Die koennen vorkommen,
-            ank         <- dfm[["anchor"]][["ank"]]                             ### wenn noch eine konstante Spalte fuer die Dimension drin ist
-            ank         <- ank[,!apply(ank, MARGIN = 2, function(x) max(x, na.rm = TRUE) == min(x, na.rm = TRUE))] 
+            ank         <- dfm[["anchor"]][["ank"]]                             ### wenn noch eine konstante Spalte fuer die Dimension drin ist. Aber aufpassen! Wenn die Kategorienspalte konstant ist, soll sie dennoch drinbehalten werden!
+            konstant    <- sapply(ank, function(x) length(unique(x[!is.na(x)])) <= 1)
+            ank         <- ank[, !konstant | names(ank) == "category", drop = FALSE]
             allNam      <- dfm[["anchor"]][["allNam"]]
             if(ncol(ank) != 2 && dfm[["irtmodel"]] %nin% c("PCM", "GPCM", "GPCM.groups")) {stop("Anchor parameter frame must have two columns for non-PCM models without specifying item and/or domain column.")}
             notInData   <- setdiff(ank[,1], allNam[["variablen"]])              ### Untere Zeile: Wichtig! Sicherstellen, dass Reihenfolge der Items in Anker-Statement der Reihenfolge im datensatz entspricht
@@ -206,6 +207,7 @@ prepAnchorTAM <- function (dfm, skeleton = NULL) {                              
             }
         }
         return(ank)}
+
 
 ### ----------------------------------------------------------------------------
 

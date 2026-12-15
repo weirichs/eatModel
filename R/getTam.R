@@ -11,7 +11,7 @@ getTamResults <- function(runModelObj, omitFit, omitRegr, omitWle, omitPV, nplau
              beg <- Sys.time()
              txt <- capture.output (regr <- tam.se(runModelObj))                ### Namen der Regressoren stehen nicht im tam-Output 'reg' drin, nur Ziffern
              diffe <- Sys.time() - beg
-             if(as.numeric(diffe) > 0.2) {message(paste0("Model '",attr(runModelObj, "defineModelObj")[["analysis.name"]], "': Getting standard errors with the tam.se function: ", timeFormat(diffe)))}
+             if(as.numeric(diffe) > 0.2) {message(paste0("Model '",attr(runModelObj, "defineModelObj")[["analysis.name"]], "': Getting standard errors with the tam.se function: ", eatTools::timeFormat(diffe)))}
              stopifnot ( nrow(regr$beta) == ncol(attr(runModelObj, "Y") )+1)    ### die Namen muessen daher jetzt wieder aus den Spaltennamen der Y-Matrix rekonstruiert werden
              rownames(regr$beta) <- c("(Intercept)", colnames(attr(runModelObj, "Y")))
          } else {
@@ -34,7 +34,7 @@ getTamResults <- function(runModelObj, omitFit, omitRegr, omitWle, omitPV, nplau
             cli::cli_warn(c("Error in the computation of infit values with 'tam.fit'. Possible reasons:", "x"="DIF estimation in partial credit models using TAM", "x"=paste0("irtmodel = '",attr(runModelObj, "defineModelObj")[["irtmodel"]],"' was used even though the data are dichotomous."), "i" = "Solution: Infit estimation is skipped."))
          } else {
             diffe <- Sys.time() - beg
-            if(as.numeric(diffe) > 0.2) {message(paste0("Model '",attr(runModelObj, "defineModelObj")[["analysis.name"]], "': Getting infit parameters calling tam.fit from getTamInfit: ", timeFormat(diffe)))}
+            if(as.numeric(diffe) > 0.2) {message(paste0("Model '",attr(runModelObj, "defineModelObj")[["analysis.name"]], "': Getting infit parameters calling tam.fit from getTamInfit: ", eatTools::timeFormat(diffe)))}
          }
     ### Populationsparameter auslesen
          ret    <- rbind(ret, getTamPopPar(runModelObj=runModelObj, qMatrix=qMatrix, leseAlles = leseAlles))
@@ -46,7 +46,7 @@ getTamResults <- function(runModelObj, omitFit, omitRegr, omitWle, omitPV, nplau
          beg    <- Sys.time()
          ret    <- rbind(ret, getTamWles(runModelObj=runModelObj, qMatrix=qMatrix, leseAlles = leseAlles, omitWle = omitWle))
          diffe <- Sys.time() - beg
-         if(as.numeric(diffe) > 0.2) {message(paste0("Model '",attr(runModelObj, "defineModelObj")[["analysis.name"]], "': Getting WLEs calling tam.wle from getTamWles: ", timeFormat(diffe)))}
+         if(as.numeric(diffe) > 0.2) {message(paste0("Model '",attr(runModelObj, "defineModelObj")[["analysis.name"]], "': Getting WLEs calling tam.wle from getTamWles: ", eatTools::timeFormat(diffe)))}
     ### PVs auslesen
          beg    <- Sys.time()
          tamArg <- as.list(match.call(definition = getTamResults))
@@ -60,14 +60,14 @@ getTamResults <- function(runModelObj, omitFit, omitRegr, omitWle, omitPV, nplau
          retPVs <- getTamPVs ( runModelObj=runModelObj, qMatrix=qMatrix, leseAlles = leseAlles, omitPV = omitPV, pvMethod = pvMethod, tam.pv.arguments = tamarg)
          ret    <- rbind(ret, retPVs)
          diffe <- Sys.time() - beg
-         if(as.numeric(diffe) > 0.2) {message(paste0("Model '",attr(runModelObj, "defineModelObj")[["analysis.name"]], "': Getting PVs calling tam.pv from getTamPVs: ", timeFormat(diffe)))}
+         if(as.numeric(diffe) > 0.2) {message(paste0("Model '",attr(runModelObj, "defineModelObj")[["analysis.name"]], "': Getting PVs calling tam.pv from getTamPVs: ", eatTools::timeFormat(diffe)))}
     ### EAPs auslesen
          ret    <- rbind(ret, getTamEAPs(runModelObj=runModelObj, qMatrix=qMatrix, leseAlles = leseAlles))
     ### Q3 auslesen
          beg    <- Sys.time()
          ret    <- rbind(ret, getTamQ3(runModelObj=runModelObj, leseAlles = leseAlles, shw1 = resItem[["shw1"]], Q3=Q3, q3MinObs=q3MinObs, q3MinType=q3MinType))
          diffe  <- Sys.time() - beg
-         if(as.numeric(diffe) > 0.2) {message(paste0("Model '",attr(runModelObj, "defineModelObj")[["analysis.name"]], "': Getting Q3 statistic calling tam.modelfit from getTamQ3: ", timeFormat(diffe)))}
+         if(as.numeric(diffe) > 0.2) {message(paste0("Model '",attr(runModelObj, "defineModelObj")[["analysis.name"]], "': Getting Q3 statistic calling tam.modelfit from getTamQ3: ", eatTools::timeFormat(diffe)))}
          return(ret)}
 
 ### ----------------------------------------------------------------------------

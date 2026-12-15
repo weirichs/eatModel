@@ -21,7 +21,8 @@ Logical: Should the output of the conquest console be printed on screen?
   \item{wait}{
 Applies only if \code{\link{defineModel}} previously was called with \code{software = "conquest"}.
 A logical (not NA) indicating whether the R interpreter should wait for the command to finish,
-or run it asynchronously.
+or run it asynchronously. In practical terms, this means whether multiple (all) Conquest consoles
+are running in parallel or one after the other.
 }
   \item{onlySkeleton}{
 Applies only if \code{\link{defineModel}} previously was called with \code{software = "mirt"}.

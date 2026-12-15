@@ -102,8 +102,8 @@
 \tabular{ll}{
 Package: \tab eatModel\cr
 Type: \tab Package\cr
-Version: \tab 0.11.2\cr
-Date: \tab 2026-11-09\cr
+Version: \tab 0.11.3\cr
+Date: \tab 2026-12-15\cr
 License: \tab GPL(>=2)
 }
 }

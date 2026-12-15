@@ -38,7 +38,7 @@ plotDevianceMirt <- function ( mirt.obj, omitUntil = 1, adaptWindow = TRUE) {
            if(inherits(try(cpu  <- benchmarkme::get_cpu(), silent=TRUE ),"try-error"))  {cpu <- list()}
            if(inherits(try(ram  <- benchmarkme::get_ram(), silent=TRUE ),"try-error"))  {ram <- list()}
            stri<- paste0("'eatModel', version ",  as.data.frame(si)[row,"ondiskversion"], ", build ",as.data.frame(si)[row,"date"], ", user: ",sysi[["user"]], ", computername: ", ifelse(sysi[["sysname"]] == "Linux", sysi[["nodename"]], inf["COMPUTERNAME"]), "\nsystem: ", sys[["running"]], ", cpu: ", cpu[["model_name"]], ", cores: ",cpu[["no_of_cores"]], ", RAM: ",capture.output(ram))
-           stri<- paste0("method = '",mirt.obj@Options[["method"]], "', quadrature points = ",mirt.obj@Options[["quadpts"]], ", final log Likelihood = ",round(mirt.obj@Fit[["logLik"]],digits = 1), ", dims = '",paste(mirt.obj@Model[["factorNames"]], collapse="', '"), "'. Elapsed time: ",timeFormat(mirt.obj@time[[1]],digits = 1, format="s"),"\n", stri, "\n")
+           stri<- paste0("method = '",mirt.obj@Options[["method"]], "', quadrature points = ",mirt.obj@Options[["quadpts"]], ", final log Likelihood = ",round(mirt.obj@Fit[["logLik"]],digits = 1), ", dims = '",paste(mirt.obj@Model[["factorNames"]], collapse="', '"), "'. Elapsed time: ",eatTools::timeFormat(mirt.obj@time[[1]],digits = 1, format="s"),"\n", stri, "\n")
            graphics::mtext(stri)
            graphics::abline( a=0, b=0 )
            dcr <- dc[dc[,2]<0,]
@@ -261,12 +261,12 @@ getMirtResults <- function(runModelObj, omitFit, omitRegr, omitWle, omitPV) {
          beg    <- Sys.time()
          ret    <- rbind(ret, getMirtWles(runModelObj=runModelObj, qMatrix=qMatrix,  omitWle = omitWle))
          diffe <- Sys.time() - beg
-         if(as.numeric(diffe) > 0.2) {message(paste0("Model '",attr(runModelObj, "defineModelObj")[["analysis.name"]], "': Getting WLEs calling fscores(method=\"WLE\") from getMirtWles: ", timeFormat(diffe)))}
+         if(as.numeric(diffe) > 0.2) {message(paste0("Model '",attr(runModelObj, "defineModelObj")[["analysis.name"]], "': Getting WLEs calling fscores(method=\"WLE\") from getMirtWles: ", eatTools::timeFormat(diffe)))}
     ### PVs auslesen
          beg    <- Sys.time()
          ret    <- rbind(ret, getMirtPVs ( runModelObj=runModelObj, qMatrix=qMatrix, omitPV = omitPV))
          diffe <- Sys.time() - beg
-         if(as.numeric(diffe) > 0.2) {message(paste0("Model '",attr(runModelObj, "defineModelObj")[["analysis.name"]], "': Getting PVs calling fscores from getMirtPVs: ", timeFormat(diffe)))}
+         if(as.numeric(diffe) > 0.2) {message(paste0("Model '",attr(runModelObj, "defineModelObj")[["analysis.name"]], "': Getting PVs calling fscores from getMirtPVs: ", eatTools::timeFormat(diffe)))}
     ### EAPs auslesen
          ret    <- rbind(ret, getMirtEAPs(runModelObj=runModelObj, qMatrix=qMatrix))
     ### Q3 auslesen

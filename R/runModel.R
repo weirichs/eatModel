@@ -26,7 +26,7 @@ overwriteAnchorGpcmTAM <- function(anchor, dmo, Y, group, wgt) {
          skelet <- tam.mml.2pl(resp = dmo[["daten"]][,dmo[["all.Names"]][["variablen"]]], pid = dmo[["daten"]][,"ID"], Y = Y, Q = dmo[["qMatrix"]][,-1,drop=FALSE], xsi.fixed = anchor, irtmodel = dmo[["irtmodel"]], est.slopegroups=dmo[["est.slopegroups"]],pweights = wgt, B.fixed = dmo[["fixSlopeMat"]], est.variance = dmo[["estVar"]], control = control, group=group)
       }         
       diffe  <- Sys.time() - beg
-      if(as.numeric(diffe) > 0.2 && dmo[["irtmodel"]] != "PCM") {message(paste0("Model '",dmo[["analysis.name"]],"': Generate skeleton for partial credit anchoring: ", timeFormat(diffe)))}
+      if(as.numeric(diffe) > 0.2 && dmo[["irtmodel"]] != "PCM") {message(paste0("Model '",dmo[["analysis.name"]],"': Generate skeleton for partial credit anchoring: ", eatTools::timeFormat(diffe)))}
       anchor <- prepAnchorTAM(dfm = dmo, skeleton = skelet[["xsi.fixed.estimated"]])
    }
    return(anchor)}
