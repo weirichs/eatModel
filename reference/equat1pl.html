@@ -61,7 +61,7 @@ via the jackknife method if testlets are specified.</p>
 <span>         value <span class="op">=</span> <span class="cn">NULL</span>, excludeLinkingDif <span class="op">=</span> <span class="cn">TRUE</span>, difBound <span class="op">=</span> <span class="fl">1</span>, iterativ <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>         method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Mean.Mean"</span>, <span class="st">"Haebara"</span>, <span class="st">"Stocking.Lord"</span>, <span class="st">"robust"</span>, <span class="st">"Haberman"</span><span class="op">)</span>, itemF <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>         domainF <span class="op">=</span> <span class="cn">NULL</span>, testletF <span class="op">=</span> <span class="cn">NULL</span>, valueF <span class="op">=</span> <span class="cn">NULL</span>, estimation<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"OLS"</span>, <span class="st">"BSQ"</span>, <span class="st">"HUB"</span>, <span class="st">"MED"</span>, <span class="st">"LTS"</span>, <span class="st">"L1"</span>, <span class="st">"L0"</span><span class="op">)</span>,</span>
-<span>         b_trim<span class="op">=</span><span class="cn">Inf</span>, lts_prop<span class="op">=</span><span class="fl">.5</span><span class="op">)</span></span></code></pre></div>
+<span>         b_trim<span class="op">=</span><span class="cn">Inf</span>, lts_prop<span class="op">=</span><span class="fl">.5</span>, removeInconCat <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div id="arguments">
@@ -81,7 +81,7 @@ have only two columns: First column items, second column item difficulties.
 Column names then are irrelevant.</p></dd>
 
   <dt id="arg-item">item<a class="anchor" aria-label="anchor" href="#arg-item"></a></dt>
-<dd><p>Optional: Give the number or name of the item identifier column in prmNorm.</p></dd>
+<dd><p>Optional: Give the number or name of the item identifier column in <code>prmNorm</code>.</p></dd>
 
   <dt id="arg-domain">domain<a class="anchor" aria-label="anchor" href="#arg-domain"></a></dt>
 <dd><p>Optional: Give the number or name of the domain name in prmNorm. Only necessary if
@@ -145,6 +145,11 @@ See the help page of <code>linking.haberman</code> from the <code>sirt</code> pa
 <dd><p>Applies only if <code>method</code> equals <code>"Haberman"</code>. Proportion of retained observations
 in <code>"LTS"</code> regression estimation. See the help page of <code>linking.haberman</code> from the
 <code>sirt</code> package for further details.</p></dd>
+
+  <dt id="arg-removeinconcat">removeInconCat<a class="anchor" aria-label="anchor" href="#arg-removeinconcat"></a></dt>
+<dd><p>Logical, applies only for partial credit models. Should items that have a different number of
+category levels in the focus group and the reference group be excluded from linking in advance?
+It is recommended that you set this argument to <code>TRUE</code>.</p></dd>
 
 </dl></div>
     <div id="value">
