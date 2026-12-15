@@ -18,7 +18,7 @@ should be called with the argument returned by defineModel."><meta property="og:
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">eatModel</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.11.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.11.3</span>
       </span>
     </div>
 
@@ -76,7 +76,8 @@ Logical: Should the output of the conquest console be printed on screen?</p></dd
   <dt id="arg-wait">wait<a class="anchor" aria-label="anchor" href="#arg-wait"></a></dt>
 <dd><p>Applies only if <code><a href="defineModel.html">defineModel</a></code> previously was called with <code>software = "conquest"</code>.
 A logical (not NA) indicating whether the R interpreter should wait for the command to finish,
-or run it asynchronously.</p></dd>
+or run it asynchronously. In practical terms, this means whether multiple (all) Conquest consoles
+are running in parallel or one after the other.</p></dd>
 
   <dt id="arg-onlyskeleton">onlySkeleton<a class="anchor" aria-label="anchor" href="#arg-onlyskeleton"></a></dt>
 <dd><p>Applies only if <code><a href="defineModel.html">defineModel</a></code> previously was called with <code>software = "mirt"</code>.
