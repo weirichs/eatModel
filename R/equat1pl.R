@@ -1,5 +1,5 @@
 equat1pl<- function ( results , prmNorm , item = NULL, domain = NULL, testlet = NULL, cat=NULL, value = NULL, excludeLinkingDif = TRUE, difBound = 1, iterativ = FALSE, method = c("Mean.Mean", "Haebara", "Stocking.Lord", "robust", "Haberman"),
-           itemF = NULL, domainF = NULL, testletF = NULL, valueF = NULL, estimation=c("OLS", "BSQ", "HUB", "MED", "LTS", "L1", "L0"), b_trim=Inf, lts_prop=.5) {
+           itemF = NULL, domainF = NULL, testletF = NULL, valueF = NULL, estimation=c("OLS", "BSQ", "HUB", "MED", "LTS", "L1", "L0"), b_trim=Inf, lts_prop=.5, removeInconCat = TRUE) {
            estimation <- match.arg(estimation)
            method     <- match.arg(method)
 ### checking/assering the arguments --------------------------------------------
@@ -20,43 +20,41 @@ equat1pl<- function ( results , prmNorm , item = NULL, domain = NULL, testlet = 
 
   # if method = "Haberman"
   lapply(c(b_trim, lts_prop), checkmate::assert_numeric, len = 1)
-
-
     ### Achtung! Funktion kann (was der default ist) sowohl Output aus 'runModel' weiterverarbeiten oder einfach nur zum Equaten zweiter verschiedener Itemparameterlisten genutzt werden
     ### Also muss die Funktion erstmal rauskriegen, was von beidem gemacht werden soll. Wenn 'isRunM' gleich TRUE, dann default
            isRunM<- all(c("model" , "source" , "var1" , "var2" , "type" , "indicator.group", "group", "par", "derived.par", "value") %in% names(results))
-           if ( isRunM) {
-                nMods <- table(results[,"model"])
-                cat(paste("Found ", length(nMods), " model(s).\n   Equating is executed for each dimension in each model separately.\n",sep=""))
-                dims  <- unique(unlist(by ( data = results, INDICES = results[,"model"], FUN = function ( x ) { names(table(as.character(itemFromRes(x)[,"dimension"])))})))
-                if ( is.null(dims)) {
-                     dims <- unique(na.omit(results[,"group"]))
-                     warning(paste0("Cannot extract dimensions from 'results' object. This should only occur for bayesian plausible values imputation. Assume following dimensions: \n    '",paste(dims, collapse = "', '"),"'."))
-                }
+           if(isRunM) {
+              nMods <- table(results[,"model"])
+              cat(paste("Found ", length(nMods), " model(s).\n   Equating is executed for each dimension in each model separately.\n",sep=""))
+              dims  <- unique(unlist(by ( data = results, INDICES = results[,"model"], FUN = function ( x ) { names(table(as.character(itemFromRes(x)[,"dimension"])))})))
+              if(is.null(dims)) {
+                 dims <- unique(na.omit(results[,"group"]))
+                 warning(paste0("Cannot extract dimensions from 'results' object. This should only occur for bayesian plausible values imputation. Assume following dimensions: \n    '",paste(dims, collapse = "', '"),"'."))
+              }
     ### jetzt beginnt der Fall, dass einfach nur zwei Itemparameterlisten equatet werden sollen. Dazu transformiert die Funktion den Input 'results' in das
     ### Format, das die Funktion 'itemFromRes()' erzeugt. Zusaetzlich wird eie weitere Spalte 'model' ergaenzt, damit die by-Funktion darueber schleifen kann
-           }  else  {
-                resList <- transformItemParListIntoResults (results = results, itemF = itemF, domainF = domainF, testletF = testletF, valueF = valueF)
-                results <- resList[["results"]]
-                dims    <- nMods <- resList[["dims"]]
+           } else {
+              resList <- transformItemParListIntoResults (results = results, itemF = itemF, domainF = domainF, testletF = testletF, valueF = valueF)
+              results <- resList[["results"]]
+              dims    <- nMods <- resList[["dims"]]
            }
-           if ( missing ( prmNorm) ) {                                          ### kein Equating: Rueckgabe NULL, 'results' wird durchgeschleift
-                if ( isFALSE(isRunM) ) { stop("No norm parameter defined ('prmNorm' is missing).\n")}
-                cat("No norm parameter defined ('prmNorm' is missing). Treat current sample as drawn from the reference population.\n")
+           if(missing(prmNorm)) {                                               ### kein Equating: Rueckgabe NULL, 'results' wird durchgeschleift
+              if(isFALSE(isRunM)) { stop("No norm parameter defined ('prmNorm' is missing).\n")}
+              cat("No norm parameter defined ('prmNorm' is missing). Treat current sample as drawn from the reference population.\n")
     ### Kein equating: baue 'leeres' Rueckgabeobjekt
-                items <- by ( data = results, INDICES = results[,"model"], FUN = function ( d ) {
-                         dimN <- buildEmptyResultsObject(d=d, method = method, results=results)
-                         return(dimN)}, simplify = FALSE)
-                ret   <- list(items = items, results = results)                 ### die Klasse des Rueckgabeobjekts heisst hier "eq2tom", das ist das Equatingobjekt
-                class(ret) <- c("eq2tom", class(ret))                           ### fuer 2 Messzeitpunkte (time of measurement)
-                return(ret)
+              items <- by ( data = results, INDICES = results[,"model"], FUN = function ( d ) {
+                       dimN <- buildEmptyResultsObject(d=d, method = method, results=results)
+                       return(dimN)}, simplify = FALSE)
+              ret   <- list(items = items, results = results)                   ### die Klasse des Rueckgabeobjekts heisst hier "eq2tom", das ist das Equatingobjekt
+              class(ret) <- c("eq2tom", class(ret))                             ### fuer 2 Messzeitpunkte (time of measurement)
+              return(ret)
     ### Equating: baue 'befuelltes' Rueckgabeobjekt
-           }  else {                                                            ### plausibility checks
+           } else {                                                             ### plausibility checks
                 prmNorm<- eatTools::makeDataFrame(prmNorm, verbose=FALSE)
                 allN   <- checkItemParLists(prmNorm =prmNorm, item = item, domain = domain, testlet = testlet, value = value, dims=dims, cat=cat)
     ### Fuer jedes Modell und jede Dimension innerhalb jedes Modells findet Equating separat statt
                 items <- by(data = results, INDICES = results[,"model"], FUN = function ( d ) {
-                         if(isRunM ) {
+                         if(isRunM) {
                             it  <- itemFromRes(d)
                          } else {
                             it  <- d
@@ -66,8 +64,8 @@ equat1pl<- function ( results , prmNorm , item = NULL, domain = NULL, testlet = 
                             d[,"par"] <- car::recode ( d[,"par"], "'offset'='est'")
                             it <- itemFromRes(d)
                          }
-                         dimN <- by ( data = it, INDICES = it[,"dimension"], FUN = function ( prmDim ) {
-                               if(!is.null(allN[["domain"]]) ) {
+                         dimN<- by(data = it, INDICES = it[,"dimension"], FUN = function ( prmDim ) {
+                               if(!is.null(allN[["domain"]])) {
                                    prmM<- allN[["prmNorm"]] [ which(allN[["prmNorm"]][,allN[["domain"]]] %in% unique(it[,"dimension"])) ,]
                                }  else  {
                                    prmM<- allN[["prmNorm"]]
@@ -76,13 +74,13 @@ equat1pl<- function ( results , prmNorm , item = NULL, domain = NULL, testlet = 
     ### existiert zwar eine Testletspalte (und der user gibt auch eine an), die hat aber fuer manche Kompetenzbereiche ausschliesslich missings. Wenn das so ist,
     ### sollen nur fuer diesen Kompetenzbereich hier keine Testlets beruecksichtigt werden. Dafuer wird INNERHALB DER SCHLEIFE allN[["testlet"]] auf NULL zurueckgesetzt
                                mess1 <- NULL                                    ### initialisieren
-                               if (!is.null(allN[["testlet"]])) {
-                                   mrge <- merge(prmDim[,c("item", "dimension")], prmM, by="item", all=FALSE)
-                                   stopifnot(nrow(mrge)>0)
-                                   if(length(which(is.na(mrge[,allN[["testlet"]]]))) > 0) {
-                                       mess1 <- paste0("Domain '",prmDim[1,"dimension"],"': Found ",length(which(is.na(mrge[,allN[["testlet"]]]))), " missing values in '",allN[["testlet"]],"' column of 'prmNorm'. Withdraw from incorporating testlets into linking error computation.")
-                                       allN[["testlet"]] <- NULL                ### obere Zeile: message soll erst spaeter auf die Konsole, wird hier nur erzeugt
-                                   }
+                               if(!is.null(allN[["testlet"]])) {
+                                  mrge <- merge(prmDim[,c("item", "dimension")], prmM, by="item", all=FALSE)
+                                  stopifnot(nrow(mrge)>0)
+                                  if(length(which(is.na(mrge[,allN[["testlet"]]]))) > 0) {
+                                     mess1 <- paste0("Domain '",prmDim[1,"dimension"],"': Found ",length(which(is.na(mrge[,allN[["testlet"]]]))), " missing values in '",allN[["testlet"]],"' column of 'prmNorm'. Withdraw from incorporating testlets into linking error computation.")
+                                     allN[["testlet"]] <- NULL                  ### obere Zeile: message soll erst spaeter auf die Konsole, wird hier nur erzeugt
+                                  }
                                }
     ### wenn es partial credit ist, wird ein neuer Item-Index gebildet aus Item und category
                                if("category" %in% colnames(prmDim) && max(as.numeric(eatTools::removeNonNumeric(prmDim[,"category"]))) > 1)  {
@@ -91,8 +89,13 @@ equat1pl<- function ( results , prmNorm , item = NULL, domain = NULL, testlet = 
                                   prmM[,allN[["item"]]]<- paste(prmM[,allN[["item"]]], prmM[,allN[["cat"]]], sep="_")
                                }
     ### items muessen unique sein
-                               if(length(prmDim[, "item"]) != length(unique(prmDim[, "item"])) ) {stop(paste("Items are not unique for model '",as.character(d[1,"model"]),"'.\n",sep=""))}
-                               eq  <- equAux ( x = prmDim[ ,c("item", "est")], y = prmM[,c(allN[["item"]], allN[["value"]], allN[["testlet"]])], allN = allN )
+                               if(length(prmDim[, "item"]) != length(unique(prmDim[, "item"]))) {stop(paste("Items are not unique for model '",as.character(d[1,"model"]),"'.\n",sep=""))}
+    ### nur wenn es partial credit ist: checken, dass Kategorienanzahl der gemeinsamen items uebereinstimmt
+                               if("category" %in% colnames(prmDim)) {
+                                  prmM <- checkCatConsistency(foc = prmDim, ref = prmM, rem = removeInconCat)
+                               }
+    ### x = focus group, y = reference group                            
+                               eq  <- equAux(x = prmDim[ ,c("item", "est")], y = prmM[,c(allN[["item"]], allN[["value"]], allN[["testlet"]])], allN = allN)
                                if(eq[["descriptives"]][["N.Items"]] > 0) {
                                    if(method == "robust") {
                                       prm<- merge(prmM[,c(allN[["item"]], allN[["value"]], allN[["testlet"]])], prmDim[ ,c("item", "est")], by.y="item", by.x = allN[["item"]], all=FALSE)
@@ -140,3 +143,18 @@ equat1pl<- function ( results , prmNorm , item = NULL, domain = NULL, testlet = 
               attr(ret, "allN") <- allN
               return(ret)                                                       ### "results"-Objekt wird durchgeschleift
               }  }
+
+### funktion identifiziert items, die in fokus- und referenzgruppe unterschiedliche anzahl von kategorien haben 
+checkCatConsistency <- function(foc, ref, rem) {
+   foc[,"stamm"] <- eatTools::crop(stringr::str_remove(foc[,"item"], pattern= foc[,"category"]), "_")
+   comm <- unique(intersect(foc[,"stamm"], ref[,"itemOri"]))
+   ref  <- do.call("rbind", by(data = ref, INDICES = ref[,"itemOri"], FUN = function(i) {
+           if(i[1,"itemOri"] %in% foc[,"stamm"]) {
+              focI <- subset(foc, stamm == i[1,"itemOri"])
+              if(nrow(focI) != nrow(i)) {
+                 cli::cli_warn(c(paste0("Item '",i[1,"itemOri"],"': Number of item categories differ between focus and reference group"), "i"=paste0("Focus group: categories '", paste(c(0, eatTools::removeNonNumeric(eatTools::halveString(focI[,"item"], "_", first=FALSE)[,2])), collapse="', '"), "'"), "i"=paste0("reference group: categories '",paste(c(0,eatTools::removeNonNumeric(i[,"category"])), collapse= "', '"), "'")))
+                 if(rem) {i <- NULL}
+              }
+           }
+           return(i)}))
+   return(ref)}              

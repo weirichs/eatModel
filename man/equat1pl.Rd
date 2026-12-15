@@ -9,7 +9,7 @@ equat1pl(results, prmNorm, item = NULL, domain = NULL, testlet = NULL, cat=NULL,
          value = NULL, excludeLinkingDif = TRUE, difBound = 1, iterativ = FALSE,
          method = c("Mean.Mean", "Haebara", "Stocking.Lord", "robust", "Haberman"), itemF = NULL,
          domainF = NULL, testletF = NULL, valueF = NULL, estimation=c("OLS", "BSQ", "HUB", "MED", "LTS", "L1", "L0"),
-         b_trim=Inf, lts_prop=.5)}
+         b_trim=Inf, lts_prop=.5, removeInconCat = TRUE)}
 \arguments{
   \item{results}{
 The object returned by \code{\link{getResults}}. Alternatively, a data.frame with item
@@ -25,7 +25,7 @@ have only two columns: First column items, second column item difficulties.
 Column names then are irrelevant. 
 }
   \item{item}{
-Optional: Give the number or name of the item identifier column in prmNorm.
+Optional: Give the number or name of the item identifier column in \code{prmNorm}.
 }
   \item{domain}{
 Optional: Give the number or name of the domain name in prmNorm. Only necessary if
@@ -89,6 +89,11 @@ See the help page of \code{linking.haberman} from the \code{sirt} package for fu
 Applies only if \code{method} equals \code{"Haberman"}. Proportion of retained observations
 in \code{"LTS"} regression estimation. See the help page of \code{linking.haberman} from the
 \code{sirt} package for further details.
+}
+  \item{removeInconCat}{
+Logical, applies only for partial credit models. Should items that have a different number of
+category levels in the focus group and the reference group be excluded from linking in advance?
+It is recommended that you set this argument to \code{TRUE}.
 }
 }
 \value{
