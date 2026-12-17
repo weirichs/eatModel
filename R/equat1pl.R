@@ -136,8 +136,11 @@ equat1pl<- function ( results , prmNorm , item = NULL, domain = NULL, testlet = 
                                ret <- list ( eq = eld[["eq"]], items = prmDim, info = eld[["info"]], method = method )
     ### hier jetzt einen PCM-spezifischen Output ausgeben lassen!
                                ret <- eqPartialCredit(ret=ret, cat=cat, eld=eld, prmM = prmM, allN=allN, excludeLinkingDif=excludeLinkingDif)
-                               return ( ret ) }, simplify =FALSE)
+                               attr(ret, "unequalCat") <- attr(prmM, "unequalCat")# nicht schoen: welche Items hier wegen ungleicher Kategorienanzahl in Fokus- und Referenzgruppe ausgeschlossen werden, wird ueber 
+                               return(ret)}, simplify =FALSE)                   ### Attribute bestimmt, die nun wieder aus den verschachtelten Schleifen hinaus transportiert werden muessen (siehe untere Zeile bspw.)
+                       attr(dimN, "unequalCat") <- unlist(lapply(dimN, FUN = function(x) {attr(x, "unequalCat")}))
                        return(dimN) }, simplify = FALSE)
+              attr(items, "unequalCat") <- unlist(lapply(items, FUN = function(x) {attr(x, "unequalCat")}))
               ret  <- list ( items = items, results = results)                  ### die Klasse des Rueckgabeobjekts heisst hier "eq2tom", das ist das Equatingobjekt
               class(ret) <- c("eq2tom", class(ret))                             ### fuer 2 Messzeitpunkte (time of measurement)
               attr(ret, "allN") <- allN
@@ -148,13 +151,17 @@ equat1pl<- function ( results , prmNorm , item = NULL, domain = NULL, testlet = 
 checkCatConsistency <- function(foc, ref, rem) {
    foc[,"stamm"] <- eatTools::crop(stringr::str_remove(foc[,"item"], pattern= foc[,"category"]), "_")
    comm <- unique(intersect(foc[,"stamm"], ref[,"itemOri"]))
-   ref  <- do.call("rbind", by(data = ref, INDICES = ref[,"itemOri"], FUN = function(i) {
+   ref1 <- by(data = ref, INDICES = ref[,"itemOri"], FUN = function(i) {
+           weg <- NULL
            if(i[1,"itemOri"] %in% foc[,"stamm"]) {
               focI <- subset(foc, stamm == i[1,"itemOri"])
               if(nrow(focI) != nrow(i)) {
                  cli::cli_warn(c(paste0("Item '",i[1,"itemOri"],"': Number of item categories differ between focus and reference group"), "i"=paste0("Focus group: categories '", paste(c(0, eatTools::removeNonNumeric(eatTools::halveString(focI[,"item"], "_", first=FALSE)[,2])), collapse="', '"), "'"), "i"=paste0("reference group: categories '",paste(c(0,eatTools::removeNonNumeric(i[,"category"])), collapse= "', '"), "'")))
+                 weg <- i[1,"itemOri"]
                  if(rem) {i <- NULL}
               }
            }
-           return(i)}))
-   return(ref)}              
+           return(list(i=i, weg=weg))})
+   ref2 <- do.call("rbind", lapply(ref1, FUN = function(r) {r[["i"]]}))
+   attr(ref2, "unequalCat") <- unlist(lapply(ref1, FUN = function(r) {r[["weg"]]}))
+   return(ref2)}              
