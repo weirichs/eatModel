@@ -113,6 +113,10 @@ transform625Dichotom <- function(itFrame, equatingList, resMD) {
        if(length(slp)==0) {
           itFrame[,"estTransf625"]<- itFrame[,"estTransf"] + log(0.625/(1-0.625))## alte Variante (1pl)
        } else {
+          if(any(is.na(itFrame[,slp]))) {
+             warning("Found missing values in slope parameter column in item parameter data.frame. Missing values will be replaced by 1 to provide transformation to 62.5 percent.")
+             itFrame[which(is.na(itFrame[,slp])),slp] <- 1
+          }
           if(any(itFrame[,slp] < 0)) {
              warning("The slope parameters for some items are less than 0. These item parameters cannot be meaningfully transformed into the educational standards metric.")
           }                                                                     ### untere Zeile: Variante fuer 2pl entsprechend Karolines AI-Agent (Mail Karoline, 11.06.2026, 9.24 Uhr, bzw. "https://github.com/weirichs/eatModel/issues/34#issuecomment-4829725821")
