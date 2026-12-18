@@ -418,8 +418,8 @@ desk.irt <- function(daten, itemspalten, reduce=TRUE) {
                       pVals<- unlist(lapply(1:max(daten[,ii], na.rm=TRUE), FUN = function(j) {
                               if(j %in% daten[,ii]) {                           ### dieses damit mittendrin fehlende Kategorien nicht mitgezaehlt werden
                                  y <- eatTools::num.to.cat(daten[,ii], j-0.0001, c(0,1))
-                                 return(mean(y, na.rm=TRUE))}}))
-                      modm <- eatTools::makeDataFrame(model.matrix( as.formula(paste0("~factor(",colnames(daten)[ii], ")-1")), data = daten), verbose=FALSE)
+                                 return(mean(y, na.rm=TRUE))}}))                ### unteres schlaegt fehl, wenn Items konstant sind. deshalb der workaround
+                      if(inherits(try(modm <- eatTools::makeDataFrame(model.matrix( as.formula(paste0("~factor(",colnames(daten)[ii], ")-1")), data = daten), verbose=FALSE), silent=TRUE ),"try-error"))  {return(NULL)}
                       res.i<- lapply(modm, table)
                       codes<- eatTools::halveString(names(res.i), "\\.", first=FALSE)[,2]
                       abs  <- unlist(lapply(res.i, FUN = function(j) {j[2]}))
